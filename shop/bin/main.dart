@@ -125,7 +125,7 @@ bool checkout(List<Product> cart) {
   } else {
     // Use refactored calculation methods
     double subtotal = calculateSubtotal(cart);
-    double discountRate = getDiscountRate(cart.length);
+    double discountRate = getDiscountRate(cart.length, subtotal);
     double discountAmount = calculateDiscountAmount(subtotal, discountRate);
     double finalTotal = calculateFinalTotal(subtotal, discountAmount);
 

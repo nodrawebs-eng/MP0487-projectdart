@@ -64,6 +64,9 @@ class AppConstants {
 
   static const int discountTier4ItemsThreshold = 4;
   static const double discountTier4Rate = 0.20;
+  
+  static const double precioalto = 1000.0;
+  static const double discountpricehigh = 0.30;
 
   static const double noDiscountRate = 0.0;
 

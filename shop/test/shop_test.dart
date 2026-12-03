@@ -22,10 +22,20 @@ void main() {
     });
 
     test('#3. getDiscountRate should return correct rates', () {
-      expect(getDiscountRate(0), AppConstants.noDiscountRate);
-      expect(getDiscountRate(2), AppConstants.discountTier2Rate);
-      expect(getDiscountRate(4), AppConstants.discountTier4Rate);
-      expect(getDiscountRate(10), AppConstants.discountTier4Rate);
+      expect(getDiscountRate(0, 0.0), AppConstants.noDiscountRate);
+      expect(getDiscountRate(1, 999.99), AppConstants.noDiscountRate);
+      expect(getDiscountRate(2, 100.0), AppConstants.discountTier2Rate);
+      expect(getDiscountRate(4, 100.0), AppConstants.discountTier4Rate);
+      expect(getDiscountRate(10, 500.0), AppConstants.discountTier4Rate);
+    });
+
+    test('#3b. getDiscountRate should apply premium rate for 4+ items and >= 1000', () {
+      expect(getDiscountRate(4, AppConstants.precioalto), AppConstants.discountpricehigh);
+      expect(getDiscountRate(4, 999.99), AppConstants.discountTier4Rate);
+      expect(getDiscountRate(10, 5000.0), AppConstants.discountpricehigh);
+      // High value but fewer than 4 items: no premium tier
+      expect(getDiscountRate(2, 1499.49), AppConstants.discountTier2Rate);
+      expect(getDiscountRate(3, 2000.0), AppConstants.discountTier2Rate);
     });
 
     test('#4. calculateDiscountAmount should compute discount correctly', () {
@@ -69,7 +79,7 @@ void main() {
         Product(AppConstants.defaultSmartphoneId, AppConstants.defaultSmartphoneName, AppConstants.defaultSmartphonePrice),
       ];
       final subtotal = calculateSubtotal(cart);
-      final discountRate = getDiscountRate(cart.length);
+      final discountRate = getDiscountRate(cart.length, subtotal);
       final discountAmount = calculateDiscountAmount(subtotal, discountRate);
       final finalTotal = calculateFinalTotal(subtotal, discountAmount);
 
@@ -78,7 +88,7 @@ void main() {
       expect(finalTotal, closeTo(1349.54, 0.01));
     });
 
-    test('#9. should calculate 4-item purchase with 20% discount', () {
+    test('#9. should calculate 4-item purchase >= 1000 with 30% discount', () {
       final catalog = [
         Product(AppConstants.defaultLaptopId, AppConstants.defaultLaptopName, AppConstants.defaultLaptopPrice),
         Product(AppConstants.defaultSmartphoneId, AppConstants.defaultSmartphoneName, AppConstants.defaultSmartphonePrice),
@@ -86,13 +96,30 @@ void main() {
         Product(AppConstants.defaultMouseId, AppConstants.defaultMouseName, AppConstants.defaultMousePrice),
       ];
       final subtotal = calculateSubtotal(catalog);
-      final discountRate = getDiscountRate(catalog.length);
+      final discountRate = getDiscountRate(catalog.length, subtotal);
       final discountAmount = calculateDiscountAmount(subtotal, discountRate);
       final finalTotal = calculateFinalTotal(subtotal, discountAmount);
 
       expect(subtotal, closeTo(1614.39, 0.01));
+      expect(discountRate, AppConstants.discountpricehigh);
+      expect(finalTotal, closeTo(1130.07, 0.01));
+    });
+
+    test('#9b. should calculate 4-item purchase < 1000 with 20% discount', () {
+      final cart = [
+        Product(AppConstants.defaultSmartphoneId, AppConstants.defaultSmartphoneName, AppConstants.defaultSmartphonePrice),
+        Product(AppConstants.defaultHeadphonesId, AppConstants.defaultHeadphonesName, AppConstants.defaultHeadphonesPrice),
+        Product(AppConstants.defaultMouseId, AppConstants.defaultMouseName, AppConstants.defaultMousePrice),
+        Product(AppConstants.defaultMouseId, AppConstants.defaultMouseName, AppConstants.defaultMousePrice),
+      ];
+      final subtotal = calculateSubtotal(cart);
+      final discountRate = getDiscountRate(cart.length, subtotal);
+      final discountAmount = calculateDiscountAmount(subtotal, discountRate);
+      final finalTotal = calculateFinalTotal(subtotal, discountAmount);
+
+      expect(subtotal, closeTo(639.40, 0.01));
       expect(discountRate, AppConstants.discountTier4Rate);
-      expect(finalTotal, closeTo(1291.51, 0.01));
+      expect(finalTotal, closeTo(511.52, 0.01));
     });
 
     test('#10. should calculate 1-item purchase with no discount', () {
@@ -100,7 +127,7 @@ void main() {
         Product(AppConstants.defaultLaptopId, AppConstants.defaultLaptopName, AppConstants.defaultLaptopPrice),
       ];
       final subtotal = calculateSubtotal(cart);
-      final discountRate = getDiscountRate(cart.length);
+      final discountRate = getDiscountRate(cart.length, subtotal);
       final discountAmount = calculateDiscountAmount(subtotal, discountRate);
       final finalTotal = calculateFinalTotal(subtotal, discountAmount);
 
